@@ -78,6 +78,26 @@ body[data-page="admin"] .layout .nav-link-label{display:block;min-width:0;flex:1
 .layout.sidebar-collapsed .sidebar-toggle{display:grid}
 @media(max-width:980px){.layout .sidebar{width:280px}.layout .main{margin-left:280px}.layout.sidebar-collapsed .sidebar{width:76px}.layout.sidebar-collapsed .main{margin-left:76px}}
 @media(max-width:800px){.layout .sidebar,.layout.sidebar-collapsed .sidebar{display:none!important}.layout .main,.layout.sidebar-collapsed .main{margin-left:0;width:100%}.layout .sidebar-toggle{display:none}.content-library-tabs{margin-bottom:14px}}
+
+/* Give the collapsed desktop rail a clean icon-only dock treatment. */
+@media(min-width:801px){
+  body[data-page="admin"] .layout.sidebar-collapsed .sidebar{overflow:visible}
+  body[data-page="admin"] .layout.sidebar-collapsed .nav{gap:4px;overflow-x:visible;padding:0}
+  body[data-page="admin"] .layout.sidebar-collapsed .nav-group{margin:0 0 8px;overflow:visible}
+  body[data-page="admin"] .layout.sidebar-collapsed .nav-group-label{height:0;margin:4px 0;padding:0;border:0;font-size:0;line-height:0;overflow:hidden}
+  body[data-page="admin"] .layout.sidebar-collapsed .nav a{position:relative;display:flex;flex-direction:row;justify-content:center;align-items:center;width:48px;min-width:48px;height:48px;min-height:48px;margin:0 auto;padding:0;gap:0;overflow:visible;border-radius:15px;transition:background .16s ease,color .16s ease,transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease}
+  body[data-page="admin"] .layout.sidebar-collapsed .nav-link-label{display:none!important;visibility:hidden;width:0;flex:0 0 0;overflow:hidden}
+  body[data-page="admin"] .layout.sidebar-collapsed .nav a .admin-nav-icon{width:21px;height:21px;transform-origin:center;transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+  body[data-page="admin"] .layout.sidebar-collapsed .nav a:hover{z-index:2;transform:translateX(5px);box-shadow:0 5px 16px #0003}
+  body[data-page="admin"] .layout.sidebar-collapsed .nav a:hover .admin-nav-icon{transform:scale(1.16)}
+  body[data-page="admin"] .layout.sidebar-collapsed .brand-close{transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+  body[data-page="admin"] .layout.sidebar-collapsed .brand-close:hover{transform:translateX(4px) scale(1.06)}
+  body[data-page="admin"] .layout.sidebar-collapsed .sidefoot a,body[data-page="admin"] .layout.sidebar-collapsed .sidefoot button{position:relative;display:flex;justify-content:center;align-items:center;width:48px;min-width:48px;height:46px;min-height:46px;margin:0 auto;padding:0;gap:0;overflow:visible;transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease}
+  body[data-page="admin"] .layout.sidebar-collapsed .sidefoot a:hover,body[data-page="admin"] .layout.sidebar-collapsed .sidefoot button:hover{z-index:2;transform:translateX(5px);box-shadow:0 5px 16px #0003}
+  body[data-page="admin"] .layout.sidebar-collapsed .sidefoot .admin-nav-icon{transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+  body[data-page="admin"] .layout.sidebar-collapsed .sidefoot a:hover .admin-nav-icon,body[data-page="admin"] .layout.sidebar-collapsed .sidefoot button:hover .admin-nav-icon{transform:scale(1.14)}
+  body[data-page="admin"] .layout.sidebar-collapsed .sidefoot span{display:none!important}
+}
 .layout .bottom-nav .admin-nav-icon{width:20px;height:20px;flex:none}
 .layout .bottom-nav a>span[aria-hidden="true"]{display:none}
 .layout .bottom-nav button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px}
