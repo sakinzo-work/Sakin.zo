@@ -53,6 +53,8 @@
 .layout .nav-group{display:grid;gap:5px}
 .layout .nav-group-label{padding:9px 12px 4px;color:#71809a;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .layout .nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;color:#a8b4c7;white-space:nowrap;transition:background .16s ease,color .16s ease}
+body[data-page="admin"] .layout .nav a{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;text-align:left}
+body[data-page="admin"] .layout .nav-link-label{display:block;min-width:0;flex:1;line-height:1.25}
 .layout .nav a:hover,.layout .nav a.active{background:#202a3d;color:#60a5fa}
 .admin-nav-icon{display:block;width:20px;height:20px;flex:none;color:currentColor}
 .layout .brand{min-height:54px;padding:10px 42px 18px 12px}
