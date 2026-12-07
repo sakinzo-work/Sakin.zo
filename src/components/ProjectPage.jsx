@@ -22,6 +22,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import SiteFooter from "./SiteFooter.jsx";
 import { useSiteData, visibleItems } from "../context/SiteDataContext.jsx";
 import { contentSlug } from "../lib/content-slugs.js";
+import { parseMarkdown } from "../lib/markdown.js";
 function Gallery({ images, title }) {
   const [slide, setSlide] = useState(0);
   useEffect(() => {
@@ -34,42 +35,49 @@ function Gallery({ images, title }) {
   }, [images.length]);
   if (!images.length) return null;
   return (
-    <div className="wrap">
-      <div className="cover-carousel">
-        <T>
-          {images.map((image, index) => (
-            <Localized>
-              <img
-                key={image}
-                className={`cover-slide${slide === index ? " active" : ""}`}
-                src={mediaUrl(image)}
-                alt={`${title} image ${index + 1}`}
-                loading={index === 0 ? "eager" : "lazy"}
-              />
-            </Localized>
-          ))}
-        </T>
-        <T>
-          {images.length > 1 && (
-            <div className="cover-dots">
-              <T>
-                {images.map((image, index) => (
-                  <Localized>
-                    <button
-                      key={image}
-                      type="button"
-                      className={`cover-dot${slide === index ? " active" : ""}`}
-                      aria-label={`Show image ${index + 1}`}
-                      onClick={() => setSlide(index)}
-                    />
-                  </Localized>
-                ))}
-              </T>
-            </div>
-          )}
-        </T>
+    <section className="project-gallery-section">
+      <div className="wrap">
+        <div className="project-section-heading">
+          <span className="project-section-kicker"><T>Project gallery</T></span>
+          <h2><T>See the project in detail</T></h2>
+          <p><T>Selected screens and visuals from this project.</T></p>
+        </div>
+        <div className="cover-carousel">
+          <T>
+            {images.map((image, index) => (
+              <Localized>
+                <img
+                  key={image}
+                  className={`cover-slide${slide === index ? " active" : ""}`}
+                  src={mediaUrl(image)}
+                  alt={`${title} image ${index + 1}`}
+                  loading={index === 0 ? "eager" : "lazy"}
+                />
+              </Localized>
+            ))}
+          </T>
+          <T>
+            {images.length > 1 && (
+              <div className="cover-dots">
+                <T>
+                  {images.map((image, index) => (
+                    <Localized>
+                      <button
+                        key={image}
+                        type="button"
+                        className={`cover-dot${slide === index ? " active" : ""}`}
+                        aria-label={`Show image ${index + 1}`}
+                        onClick={() => setSlide(index)}
+                      />
+                    </Localized>
+                  ))}
+                </T>
+              </div>
+            )}
+          </T>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 function VideoPlayer({ source, title }) {
@@ -329,6 +337,41 @@ function LivePreview({ project }) {
 }
 function Project({ project }) {
   const images = projectImages(project);
+  const descriptionBlocks = parseMarkdown(project.desc || "").blocks.map((block) => {
+    const heading = block.type === "p"
+      ? block.text.trim().match(/^(Key Features|Key Capabilities|Our Mission|How It Works|Technical Stack|Project Details|Results|Impact):$/i)
+      : null;
+    return heading ? { ...block, type: "h3", text: heading[1] } : block;
+  });
+  const summaryIndex = descriptionBlocks.findIndex(
+    (block) => block.type === "p" && block.text.length >= 100,
+  ) >= 0
+    ? descriptionBlocks.findIndex((block) => block.type === "p" && block.text.length >= 100)
+    : descriptionBlocks.findIndex((block) => block.type === "p");
+  const straplineIndex = summaryIndex > 0 &&
+    descriptionBlocks[summaryIndex - 1]?.type === "p" &&
+    descriptionBlocks[summaryIndex - 1].text.length < 100
+    ? summaryIndex - 1
+    : -1;
+  const straplineBlock = straplineIndex >= 0 ? descriptionBlocks[straplineIndex] : null;
+  let summaryBlock = summaryIndex >= 0 ? descriptionBlocks[summaryIndex] : null;
+  let detailBlocks = descriptionBlocks.filter(
+    (_, index) => index !== summaryIndex && index !== straplineIndex,
+  );
+  if (summaryBlock && summaryBlock.text.length > 280) {
+    const target = 240;
+    const sentenceEnd = summaryBlock.text.indexOf(". ", target - 45);
+    const splitAt = sentenceEnd >= 0 && sentenceEnd <= target + 70
+      ? sentenceEnd + 1
+      : summaryBlock.text.lastIndexOf(" ", target);
+    if (splitAt > 100) {
+      detailBlocks = [
+        { type: "p", text: summaryBlock.text.slice(splitAt).trim() },
+        ...detailBlocks,
+      ];
+      summaryBlock = { ...summaryBlock, text: summaryBlock.text.slice(0, splitAt).trim() };
+    }
+  }
   const description =
     `Explore ${project.title || "this Sakin.zo project"}: ${project.desc || "a custom software solution designed for measurable business impact."}`.slice(
       0,
@@ -374,7 +417,7 @@ function Project({ project }) {
   );
   return (
     <>
-      <PageHero slug="project" category={project.category} image={image}>
+      <PageHero slug="project" category={project.category} image={image} className="project-page-hero">
         <div className="wrap">
           <div className="category">
             <T>{project.category || "Project"}</T>
@@ -382,8 +425,17 @@ function Project({ project }) {
           <h1>
             <T>{project.title || "Untitled project"}</T>
           </h1>
+          {straplineBlock && (
+            <div className="project-strapline">
+              <Markdown parsed={{ blocks: [straplineBlock], headings: [] }} />
+            </div>
+          )}
           <div className="lead">
-            <Markdown text={project.desc || "Project details coming soon."} />
+            {summaryBlock ? (
+              <Markdown parsed={{ blocks: [summaryBlock], headings: [] }} />
+            ) : (
+              <T><p>Project details coming soon.</p></T>
+            )}
           </div>
           <T>
             {project.creatorName && (
@@ -431,6 +483,18 @@ function Project({ project }) {
           </div>
         </div>
       </PageHero>
+      {detailBlocks.length > 0 && (
+        <section className="project-details-section">
+          <div className="wrap">
+            <article className="project-details-card">
+              <span className="project-section-kicker"><T>Project overview</T></span>
+              <div className="project-details-copy">
+                <Markdown parsed={{ blocks: detailBlocks, headings: [] }} />
+              </div>
+            </article>
+          </div>
+        </section>
+      )}
       <Gallery images={images} title={project.title} />
       <T>
         {(modelImage || player) && (

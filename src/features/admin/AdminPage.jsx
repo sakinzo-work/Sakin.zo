@@ -6,6 +6,7 @@ import {
   Approvals,
   Avatar,
   ConfirmDialog,
+  ContentLibrary,
   ContactSettings,
   Dashboard,
   Employees,
@@ -15,6 +16,38 @@ import {
   VisibilitySettings,
 } from "./AdminViews.jsx";
 import ResourceEditor from "./ResourceEditor.jsx";
+
+function AdminIcon({ name }) {
+  const shapes = {
+    dashboard: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
+    projects: <><path d="m12 3 8.5 4.7v8.6L12 21l-8.5-4.7V7.7L12 3Z" /><path d="m3.8 7.8 8.2 4.6 8.2-4.6M12 12.4V21" /></>,
+    blogs: <><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5v-17Z" /><path d="M5 5v16M9 7h7M9 11h7" /></>,
+    insights: <><path d="M3 3v18h18" /><path d="m7 14 4-4 3 3 6-7" /><path d="M16 6h4v4" /></>,
+    clients: <><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" /></>,
+    team: <><circle cx="9" cy="8" r="3" /><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20M16 5.3a3 3 0 0 1 0 5.4M17 14.2a4.5 4.5 0 0 1 4 4.3V20" /></>,
+    testimonials: <><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-6.2a7.5 7.5 0 1 1 17-3.3Z" /><path d="M8 11h.01M12 11h.01M16 11h.01" /></>,
+    contactPage: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
+    stats: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
+    mapLocations: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
+    whatWeDoServices: <><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" /></>,
+    sections: <><rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="5" rx="1.5" /><rect x="13" y="10" width="8" height="11" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /></>,
+    profile: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+    approvals: <><circle cx="12" cy="12" r="9" /><path d="m8 12 2.5 2.5L16.5 9" /></>,
+    admins: <><circle cx="9" cy="8" r="3" /><path d="M3 20v-1.5A4.5 4.5 0 0 1 7.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20M16 8h5M18.5 5.5v5" /></>,
+    menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
+    collapse: <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18M15 9l-3 3 3 3" /></>,
+    expand: <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18M13 9l3 3-3 3" /></>,
+    more: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
+    contact: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
+    website: <><path d="M14 3h7v7M21 3 11 13" /><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6" /></>,
+    logout: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></>,
+  };
+  return (
+    <svg className="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {shapes[name] || shapes.sections}
+    </svg>
+  );
+}
 
 export default function AdminPage() {
   return (
@@ -240,7 +273,16 @@ function AdminScreen() {
       </main>
     );
   const groups = navGroups
-    .map(([label, keys]) => [label, keys.filter(canView)])
+    .map(([label, keys]) => [
+      label,
+      keys.filter((key) =>
+        key === "blogs"
+          ? canView("blogs") || canView("insights")
+          : key === "insights"
+            ? false
+            : canView(key),
+      ),
+    ])
     .filter(([, keys]) => keys.length);
   const allowed = canView(section),
     matches = query.trim()
@@ -288,6 +330,14 @@ function AdminScreen() {
     switch (section) {
       case "dashboard":
         return <Dashboard />;
+      case "blogs":
+      case "insights":
+        return (
+          <ContentLibrary
+            activeType={section}
+            onSelect={(type) => navigate(`/admin/${type}`)}
+          />
+        );
       case "admins":
         return <Employees />;
       case "approvals":
@@ -322,7 +372,7 @@ function AdminScreen() {
   };
   return (
     <div className={`layout${collapsed ? " sidebar-collapsed" : ""}`} id="app">
-      <aside className="sidebar">
+      <aside className="sidebar" aria-label="Admin sidebar">
         <div className="brand">
           <Link to="/" className="brand-name">
             Sakin<span>.zo</span>
@@ -331,10 +381,11 @@ function AdminScreen() {
           <button
             type="button"
             className="btn secondary brand-close"
-            aria-label="Close sidebar"
-            onClick={() => setCollapsed(true)}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => setCollapsed((value) => !value)}
           >
-            ✕
+            <AdminIcon name={collapsed ? "expand" : "collapse"} />
           </button>
         </div>
         <nav className="nav" id="nav" aria-label="Admin navigation">
@@ -344,24 +395,29 @@ function AdminScreen() {
               {keys.map((key) => (
                 <NavLink
                   key={key}
-                  to={`/admin/${key}`}
+                  to={key === "blogs" && !canView("blogs") ? "/admin/insights" : `/admin/${key}`}
                   className={({ isActive }) =>
                     isActive || section === key ? "active" : ""
                   }
                   data-page={key}
+                  title={key === "blogs" ? "Blogs & Insights" : labels[key]}
+                  aria-label={key === "blogs" ? "Blogs and Insights" : labels[key]}
                 >
-                  {labels[key]}
+                  <AdminIcon name={key} />
+                  <span className="nav-link-label">{key === "blogs" ? "Blogs & Insights" : labels[key]}</span>
                 </NavLink>
               ))}
             </div>
           ))}
         </nav>
         <div className="sidefoot">
-          <Link to="/" className="btn secondary">
-            Preview Site ↗
+          <Link to="/" className="btn secondary" aria-label="Preview site" title="Preview site">
+            <AdminIcon name="website" />
+            <span>Preview Site</span>
           </Link>
-          <button type="button" className="btn danger" onClick={logout}>
-            Logout
+          <button type="button" className="btn danger" onClick={logout} aria-label="Logout" title="Logout">
+            <AdminIcon name="logout" />
+            <span>Logout</span>
           </button>
         </div>
       </aside>
@@ -374,9 +430,9 @@ function AdminScreen() {
               aria-label="Toggle sidebar"
               onClick={() => setCollapsed((value) => !value)}
             >
-              ☰
+              <AdminIcon name="menu" />
             </button>
-            <h2 id="pageTitle">{labels[section] || section}</h2>
+            <h2 id="pageTitle">{["blogs", "insights"].includes(section) ? "Blogs & Insights" : labels[section] || section}</h2>
           </div>
           <div className="topbar-actions">
             <div className="global-search" ref={search}>
@@ -487,14 +543,15 @@ function AdminScreen() {
         aria-label="Mobile admin navigation"
       >
         {["dashboard", "projects", "blogs", "contactPage"]
-          .filter(canView)
+          .filter((key) => key === "blogs" ? canView("blogs") || canView("insights") : canView(key))
           .map((key) => (
             <NavLink
               key={key}
-              to={`/admin/${key}`}
+              to={key === "blogs" && !canView("blogs") ? "/admin/insights" : `/admin/${key}`}
               data-page={key}
               className={section === key ? "active" : ""}
             >
+              <AdminIcon name={key === "contactPage" ? "contact" : key} />
               <span aria-hidden="true">
                 {
                   {
@@ -507,7 +564,9 @@ function AdminScreen() {
               </span>
               {key === "dashboard"
                 ? "Home"
-                : key === "contactPage"
+                : key === "blogs"
+                  ? "Content"
+                  : key === "contactPage"
                   ? "Contact"
                   : labels[key]}
             </NavLink>
@@ -518,7 +577,8 @@ function AdminScreen() {
           aria-expanded={more}
           onClick={() => setMore((value) => !value)}
         >
-          ☰ More
+          <AdminIcon name="more" />
+          More
         </button>
       </nav>
       {more && (
@@ -526,8 +586,8 @@ function AdminScreen() {
           {groups
             .flatMap(([, keys]) => keys)
             .map((key) => (
-              <Link key={key} to={`/admin/${key}`}>
-                {labels[key]}
+              <Link key={key} to={key === "blogs" && !canView("blogs") ? "/admin/insights" : `/admin/${key}`}>
+                {key === "blogs" ? "Blogs & Insights" : labels[key]}
               </Link>
             ))}
           <button type="button" onClick={logout}>

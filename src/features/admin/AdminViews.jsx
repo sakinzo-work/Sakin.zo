@@ -566,6 +566,31 @@ export function ResourceList({ type, embedded = false }) {
     </>
   );
 }
+
+export function ContentLibrary({ activeType, onSelect }) {
+  const { canView } = useAdmin();
+  const types = ["blogs", "insights"].filter(canView);
+  return (
+    <section className="content-library" aria-label="Content library">
+      <div className="content-library-tabs" role="tablist" aria-label="Content type">
+        {types.map((type) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeType === type}
+            className={activeType === type ? "active" : ""}
+            key={type}
+            onClick={() => onSelect(type)}
+          >
+            {type === "blogs" ? "Blogs" : "Insights"}
+          </button>
+        ))}
+      </div>
+      <ResourceList type={types.includes(activeType) ? activeType : types[0] || "blogs"} />
+    </section>
+  );
+}
+
 export function Employees() {
   const { data, user, setEditing, isManager, request, refresh, ask, notify } =
       useAdmin(),
