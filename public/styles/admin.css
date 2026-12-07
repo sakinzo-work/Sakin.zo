@@ -50,6 +50,9 @@
 .layout .sidebar{z-index:30;width:280px;transition:width .22s ease,padding .22s ease}
 .layout .main{margin-left:280px;transition:margin-left .22s ease}
 .layout .nav{overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#35415b transparent}
+/* Keep the navigation scrollable while removing the distracting scrollbar track. */
+.layout .nav{scrollbar-width:none;-ms-overflow-style:none}
+.layout .nav::-webkit-scrollbar{display:none;width:0;height:0}
 .layout .nav-group{display:grid;gap:5px}
 .layout .nav-group-label{padding:9px 12px 4px;color:#71809a;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .layout .nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;color:#a8b4c7;white-space:nowrap;transition:background .16s ease,color .16s ease}
